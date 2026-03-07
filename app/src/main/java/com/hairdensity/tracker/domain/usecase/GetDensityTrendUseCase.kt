@@ -11,9 +11,9 @@ import javax.inject.Inject
 class GetDensityTrendUseCase @Inject constructor(
     private val repository: MeasurementRepository
 ) {
-    suspend operator fun invoke(periodDays: Int = 30): DensityTrend {
+    suspend operator fun invoke(profileId: Long, periodDays: Int = 30): DensityTrend {
         val since = Instant.now().minus(periodDays.toLong(), ChronoUnit.DAYS)
-        val measurements = repository.getMeasurementsSince(since.toEpochMilli())
+        val measurements = repository.getMeasurementsSince(profileId, since.toEpochMilli())
 
         if (measurements.isEmpty()) {
             return DensityTrend(

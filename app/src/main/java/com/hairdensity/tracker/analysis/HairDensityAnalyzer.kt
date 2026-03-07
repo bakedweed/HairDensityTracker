@@ -21,6 +21,6 @@ interface HairDensityAnalyzer {
     suspend fun analyze(
         bitmap: Bitmap,
         ovalRect: RectF,
-        hairColor: HairColor = HairColor.DARK
+        hairColor: HairColor = HairColor.BLACK
     ): AnalysisResult
 }

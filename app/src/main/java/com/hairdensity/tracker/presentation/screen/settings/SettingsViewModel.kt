@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class SettingsUiState(
-    val notificationIntervalDays: Int = 3,
+    val notificationIntervalDays: Int = 7,
     val cloudAnalysisEnabled: Boolean = false,
     val apiKey: String = "",
     val isLoading: Boolean = true

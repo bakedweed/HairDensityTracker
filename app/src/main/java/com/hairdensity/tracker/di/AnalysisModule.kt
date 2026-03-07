@@ -1,5 +1,7 @@
 package com.hairdensity.tracker.di
 
+import com.hairdensity.tracker.analysis.GrowthLossAnalyzer
+import com.hairdensity.tracker.analysis.GrowthLossAnalyzerImpl
 import com.hairdensity.tracker.analysis.HairDensityAnalyzer
 import com.hairdensity.tracker.analysis.LocalHairDensityAnalyzer
 import dagger.Binds
@@ -17,4 +19,10 @@ abstract class AnalysisModule {
     abstract fun bindHairDensityAnalyzer(
         impl: LocalHairDensityAnalyzer
     ): HairDensityAnalyzer
+
+    @Binds
+    @Singleton
+    abstract fun bindGrowthLossAnalyzer(
+        impl: GrowthLossAnalyzerImpl
+    ): GrowthLossAnalyzer
 }

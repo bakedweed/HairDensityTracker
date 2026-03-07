@@ -7,8 +7,8 @@ import javax.inject.Inject
 class SaveUserProfileUseCase @Inject constructor(
     private val repository: UserProfileRepository
 ) {
-    suspend operator fun invoke(profile: UserProfile) {
+    suspend operator fun invoke(profile: UserProfile): Long {
         require(profile.age in 10..120) { "Age must be between 10 and 120" }
-        repository.saveProfile(profile)
+        return repository.saveProfile(profile)
     }
 }

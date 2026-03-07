@@ -16,7 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.TrendingDown
 import androidx.compose.material.icons.filled.TrendingFlat
 import androidx.compose.material.icons.filled.TrendingUp
@@ -29,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -41,10 +42,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.hairdensity.tracker.domain.model.GrowthDirection
 import com.hairdensity.tracker.domain.model.TrendDirection
 import com.hairdensity.tracker.presentation.components.DensityGaugeCard
 import com.hairdensity.tracker.presentation.components.DensityTrendChart
+import com.hairdensity.tracker.presentation.components.GrowthLossCard
 import com.hairdensity.tracker.presentation.components.LoadingIndicator
+import com.hairdensity.tracker.presentation.components.ProfileChip
 import com.hairdensity.tracker.presentation.components.TreatmentDaysCounter
 import com.hairdensity.tracker.presentation.theme.DensityHigh
 import com.hairdensity.tracker.presentation.theme.DensityLow
@@ -59,6 +63,8 @@ fun DashboardScreen(
     onTakePhoto: () -> Unit,
     onViewHistory: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenProfileSelector: () -> Unit,
+    onOpenTips: () -> Unit,
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -66,13 +72,23 @@ fun DashboardScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Hair Density Tracker") },
+                title = {
+                    Column {
+                        Text("Hair Density Tracker")
+                        uiState.profile?.let { profile ->
+                            ProfileChip(
+                                profileName = profile.name,
+                                onClick = onOpenProfileSelector
+                            )
+                        }
+                    }
+                },
                 actions = {
+                    IconButton(onClick = onOpenTips) {
+                        Icon(Icons.Default.Lightbulb, contentDescription = "Tips")
+                    }
                     IconButton(onClick = onViewHistory) {
                         Icon(Icons.Default.History, contentDescription = "History")
-                    }
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings")
                     }
                 }
             )
@@ -109,13 +125,10 @@ fun DashboardScreen(
             ) {
                 // Treatment days counter
                 uiState.profile?.let { profile ->
-                    TreatmentDaysCounter(
-                        treatmentStartDate = profile.treatmentStartDate
-                    )
+                    TreatmentDaysCounter(treatmentStartDate = profile.treatmentStartDate)
                     Spacer(modifier = Modifier.height(16.dp))
                 }
 
-                // Latest measurement or empty state
                 if (uiState.latestMeasurement != null) {
                     val measurement = uiState.latestMeasurement!!
 
@@ -126,6 +139,14 @@ fun DashboardScreen(
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
+
+                    // Growth/Loss card
+                    uiState.growthLoss?.let { growthLoss ->
+                        if (growthLoss.direction != GrowthDirection.INSUFFICIENT_DATA) {
+                            GrowthLossCard(result = growthLoss)
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
+                    }
 
                     // Trend indicator
                     uiState.trend?.let { trend ->
@@ -181,7 +202,6 @@ fun DashboardScreen(
                                     )
                                 }
                             }
-
                             Spacer(modifier = Modifier.height(16.dp))
                         }
                     }
@@ -194,10 +214,7 @@ fun DashboardScreen(
                         )
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = "Latest Photo",
-                                style = MaterialTheme.typography.titleMedium
-                            )
+                            Text("Latest Photo", style = MaterialTheme.typography.titleMedium)
                             Spacer(modifier = Modifier.height(8.dp))
                             AsyncImage(
                                 model = File(measurement.photoPath),
@@ -231,24 +248,26 @@ fun DashboardScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Stats
                     Text(
                         text = "Total measurements: ${uiState.totalMeasurements}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
+                    TextButton(
+                        onClick = onOpenTips,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    ) {
+                        Icon(Icons.Default.Lightbulb, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+                        Text("Tracking Tips")
+                    }
+
                 } else {
-                    // Empty state
                     Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(300.dp),
+                        modifier = Modifier.fillMaxWidth().height(300.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(
                                 Icons.Default.CameraAlt,
                                 contentDescription = null,
@@ -256,10 +275,7 @@ fun DashboardScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = "No measurements yet",
-                                style = MaterialTheme.typography.headlineSmall
-                            )
+                            Text("No measurements yet", style = MaterialTheme.typography.headlineSmall)
                             Text(
                                 text = "Tap the camera button to take your first photo",
                                 style = MaterialTheme.typography.bodyMedium,

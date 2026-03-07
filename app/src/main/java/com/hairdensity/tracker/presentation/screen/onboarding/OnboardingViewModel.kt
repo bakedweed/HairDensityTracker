@@ -18,25 +18,27 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 data class OnboardingUiState(
+    val name: String = "",
     val gender: Gender? = null,
     val age: String = "",
     val treatmentStartDate: LocalDate = LocalDate.now(),
     val treatmentType: String = "",
-    val hairColor: HairColor = HairColor.DARK,
+    val hairColor: HairColor = HairColor.BLACK,
     val currentStep: Int = 0,
     val isLoading: Boolean = false,
     val error: String? = null
 ) {
     val isStepValid: Boolean
         get() = when (currentStep) {
-            0 -> gender != null
-            1 -> age.toIntOrNull() in 10..120
-            2 -> true // date is always valid
-            3 -> true // hair color always has a default
+            0 -> name.isNotBlank()
+            1 -> gender != null
+            2 -> age.toIntOrNull() in 10..120
+            3 -> true
+            4 -> true
             else -> false
         }
 
-    val totalSteps: Int get() = 4
+    val totalSteps: Int get() = 5
 }
 
 @HiltViewModel
@@ -48,6 +50,10 @@ class OnboardingViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(OnboardingUiState())
     val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()
+
+    fun setName(name: String) {
+        _uiState.update { it.copy(name = name, error = null) }
+    }
 
     fun setGender(gender: Gender) {
         _uiState.update { it.copy(gender = gender, error = null) }
@@ -88,15 +94,18 @@ class OnboardingViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
             try {
                 val profile = UserProfile(
+                    name = state.name,
                     gender = state.gender!!,
                     age = state.age.toInt(),
                     treatmentStartDate = state.treatmentStartDate,
                     treatmentType = state.treatmentType.ifBlank { null },
-                    hairColor = state.hairColor
+                    hairColor = state.hairColor,
+                    isActive = true
                 )
-                saveUserProfileUseCase(profile)
+                val profileId = saveUserProfileUseCase(profile)
                 preferencesManager.setOnboardingComplete(true)
-                reminderScheduler.scheduleReminder(3)
+                preferencesManager.setActiveProfileId(profileId)
+                reminderScheduler.scheduleReminder(7)
                 onComplete()
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, error = e.message) }

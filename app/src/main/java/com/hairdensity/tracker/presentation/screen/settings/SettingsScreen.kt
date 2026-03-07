@@ -10,7 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -18,13 +19,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -40,23 +40,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onBack: () -> Unit,
+    onManageProfiles: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Settings") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                }
-            )
-        }
-    ) { padding ->
+    Scaffold { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -64,6 +53,37 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
+            // Profile Management section
+            Text(
+                text = "Profiles",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+
+            Card(
+                onClick = onManageProfiles,
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Person, contentDescription = null)
+                    Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text("Manage Profiles", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "Add, switch, or delete profiles",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Icon(Icons.Default.ChevronRight, contentDescription = null)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
             // Notifications section
             Text(
                 text = "Notifications",
@@ -73,17 +93,12 @@ fun SettingsScreen(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Photo Reminder Interval", style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        text = "Photo Reminder Interval",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        text = "How often should we remind you to take a photo?",
+                        "How often should we remind you to take a photo?",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -91,7 +106,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     var expanded by remember { mutableStateOf(false) }
-                    val intervals = listOf(1, 2, 3, 5, 7)
+                    val intervals = listOf(1, 2, 3, 5, 7, 14)
 
                     ExposedDropdownMenuBox(
                         expanded = expanded,
@@ -101,12 +116,8 @@ fun SettingsScreen(
                             value = "Every ${uiState.notificationIntervalDays} day${if (uiState.notificationIntervalDays > 1) "s" else ""}",
                             onValueChange = {},
                             readOnly = true,
-                            trailingIcon = {
-                                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .menuAnchor()
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                            modifier = Modifier.fillMaxWidth().menuAnchor()
                         )
 
                         ExposedDropdownMenu(
@@ -115,9 +126,7 @@ fun SettingsScreen(
                         ) {
                             intervals.forEach { days ->
                                 DropdownMenuItem(
-                                    text = {
-                                        Text("Every $days day${if (days > 1) "s" else ""}")
-                                    },
+                                    text = { Text("Every $days day${if (days > 1) "s" else ""}") },
                                     onClick = {
                                         viewModel.setNotificationInterval(days)
                                         expanded = false
@@ -140,9 +149,7 @@ fun SettingsScreen(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -150,12 +157,9 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
+                            Text("Enable Cloud Analysis", style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                text = "Enable Cloud Analysis",
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                            Text(
-                                text = "Use Claude Vision AI for detailed analysis alongside local processing",
+                                "Use Claude Vision AI for detailed analysis",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -200,23 +204,18 @@ fun SettingsScreen(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Hair Density Tracker", style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        text = "Hair Density Tracker",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        text = "Version 1.0.0",
+                        "Version 2.0.0",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Track your hair growth journey with regular crown photos and density analysis. The app uses adaptive image thresholding to separate hair from scalp and calculate coverage percentage.",
+                        "Track your hair growth journey with multi-angle photos, density analysis, and growth/loss detection. Supports multiple profiles and 6 hair color analysis strategies.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

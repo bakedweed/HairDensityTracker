@@ -8,5 +8,5 @@ import javax.inject.Inject
 class GetMeasurementHistoryUseCase @Inject constructor(
     private val repository: MeasurementRepository
 ) {
-    operator fun invoke(): Flow<List<Measurement>> = repository.getAllMeasurements()
+    operator fun invoke(profileId: Long): Flow<List<Measurement>> = repository.getAllByProfile(profileId)
 }

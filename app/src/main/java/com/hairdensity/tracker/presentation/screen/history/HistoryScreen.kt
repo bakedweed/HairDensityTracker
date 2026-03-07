@@ -37,7 +37,6 @@ import com.hairdensity.tracker.presentation.components.PhotoThumbnailCard
 @Composable
 fun HistoryScreen(
     onBack: () -> Unit,
-    onCompare: (Long, Long) -> Unit = { _, _ -> },
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -73,27 +72,20 @@ fun HistoryScreen(
     ) { padding ->
         if (uiState.isLoading) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
+                modifier = Modifier.fillMaxSize().padding(padding),
                 contentAlignment = Alignment.Center
             ) {
                 LoadingIndicator(message = "Loading history...")
             }
         } else if (uiState.measurements.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
+                modifier = Modifier.fillMaxSize().padding(padding),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("No measurements yet", style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        text = "No measurements yet",
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                    Text(
-                        text = "Take your first photo from the dashboard",
+                        "Take your first photo from the dashboard",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp)
@@ -106,14 +98,9 @@ fun HistoryScreen(
                 contentPadding = PaddingValues(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
+                modifier = Modifier.fillMaxSize().padding(padding)
             ) {
-                items(
-                    items = uiState.measurements,
-                    key = { it.id }
-                ) { measurement ->
+                items(items = uiState.measurements, key = { it.id }) { measurement ->
                     PhotoThumbnailCard(
                         photoPath = measurement.photoPath,
                         densityPercentage = measurement.densityPercentage,
@@ -129,7 +116,6 @@ fun HistoryScreen(
             }
         }
 
-        // Comparison dialog
         if (uiState.showComparisonDialog && uiState.comparisonResult != null) {
             val result = uiState.comparisonResult!!
             AlertDialog(
@@ -146,9 +132,7 @@ fun HistoryScreen(
                     )
                 },
                 confirmButton = {
-                    TextButton(onClick = viewModel::dismissComparison) {
-                        Text("Close")
-                    }
+                    TextButton(onClick = viewModel::dismissComparison) { Text("Close") }
                 }
             )
         }

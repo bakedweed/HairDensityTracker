@@ -6,6 +6,7 @@ import com.hairdensity.tracker.domain.model.Measurement
 import com.hairdensity.tracker.domain.usecase.CompareMeasurementsUseCase
 import com.hairdensity.tracker.domain.usecase.ComparisonResult
 import com.hairdensity.tracker.domain.usecase.GetMeasurementHistoryUseCase
+import com.hairdensity.tracker.domain.usecase.GetUserProfileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,7 +27,8 @@ data class HistoryUiState(
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
     private val getMeasurementHistoryUseCase: GetMeasurementHistoryUseCase,
-    private val compareMeasurementsUseCase: CompareMeasurementsUseCase
+    private val compareMeasurementsUseCase: CompareMeasurementsUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HistoryUiState())
@@ -34,10 +36,13 @@ class HistoryViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            getMeasurementHistoryUseCase().collect { measurements ->
-                _uiState.update {
-                    it.copy(measurements = measurements, isLoading = false)
+            val profile = getUserProfileUseCase.once()
+            if (profile != null) {
+                getMeasurementHistoryUseCase(profile.id).collect { measurements ->
+                    _uiState.update { it.copy(measurements = measurements, isLoading = false) }
                 }
+            } else {
+                _uiState.update { it.copy(isLoading = false) }
             }
         }
     }
@@ -60,13 +65,11 @@ class HistoryViewModel @Inject constructor(
             } else if (state.selectedIds.size < 2) {
                 state.selectedIds + id
             } else {
-                // Replace oldest selection
                 state.selectedIds.drop(1).toSet() + id
             }
             state.copy(selectedIds = newSelection)
         }
 
-        // Auto-compare when 2 are selected
         val selected = _uiState.value.selectedIds
         if (selected.size == 2) {
             compare(selected.first(), selected.last())

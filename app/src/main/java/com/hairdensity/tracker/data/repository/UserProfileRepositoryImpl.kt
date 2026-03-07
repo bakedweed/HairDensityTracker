@@ -17,33 +17,69 @@ class UserProfileRepositoryImpl @Inject constructor(
     private val dao: UserProfileDao
 ) : UserProfileRepository {
 
-    override fun getProfile(): Flow<UserProfile?> =
-        dao.getProfile().map { it?.toDomain() }
+    override fun getActiveProfile(): Flow<UserProfile?> =
+        dao.getActiveProfile().map { it?.toDomain() }
 
-    override suspend fun getProfileOnce(): UserProfile? =
-        dao.getProfileOnce()?.toDomain()
+    override suspend fun getActiveProfileOnce(): UserProfile? =
+        dao.getActiveProfileOnce()?.toDomain()
 
-    override suspend fun saveProfile(profile: UserProfile) {
-        dao.upsertProfile(profile.toEntity())
+    override suspend fun getProfileById(id: Long): UserProfile? =
+        dao.getProfileById(id)?.toDomain()
+
+    override fun getAllProfiles(): Flow<List<UserProfile>> =
+        dao.getAllProfiles().map { entities -> entities.map { it.toDomain() } }
+
+    override suspend fun getAllProfilesOnce(): List<UserProfile> =
+        dao.getAllProfilesOnce().map { it.toDomain() }
+
+    override suspend fun saveProfile(profile: UserProfile): Long {
+        if (profile.isActive) {
+            dao.deactivateAll()
+        }
+        return dao.upsertProfile(profile.toEntity())
+    }
+
+    override suspend fun switchProfile(profileId: Long) {
+        dao.deactivateAll()
+        dao.activateProfile(profileId)
+    }
+
+    override suspend fun deleteProfile(profileId: Long) {
+        val profile = dao.getProfileById(profileId) ?: return
+        dao.deleteProfile(profile)
+        // If deleted profile was active, activate first remaining
+        if (profile.isActive) {
+            val remaining = dao.getAllProfilesOnce()
+            if (remaining.isNotEmpty()) {
+                dao.activateProfile(remaining.first().id)
+            }
+        }
     }
 
     override suspend fun hasProfile(): Boolean = dao.hasProfile()
 
+    override suspend fun getProfileCount(): Int = dao.getProfileCount()
+
     private fun UserProfileEntity.toDomain() = UserProfile(
+        id = id,
+        name = name,
         gender = Gender.valueOf(gender),
         age = age,
         treatmentStartDate = LocalDate.ofEpochDay(treatmentStartDate),
         treatmentType = treatmentType,
-        hairColor = HairColor.valueOf(hairColor)
+        hairColor = try { HairColor.valueOf(hairColor) } catch (_: Exception) { HairColor.BLACK },
+        isActive = isActive
     )
 
     private fun UserProfile.toEntity() = UserProfileEntity(
-        id = 1,
+        id = id,
+        name = name,
         gender = gender.name,
         age = age,
         treatmentStartDate = treatmentStartDate.toEpochDay(),
         treatmentType = treatmentType,
         hairColor = hairColor.name,
+        isActive = isActive,
         createdAt = System.currentTimeMillis()
     )
 }

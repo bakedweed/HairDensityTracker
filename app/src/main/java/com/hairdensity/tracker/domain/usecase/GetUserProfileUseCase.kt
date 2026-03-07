@@ -8,7 +8,7 @@ import javax.inject.Inject
 class GetUserProfileUseCase @Inject constructor(
     private val repository: UserProfileRepository
 ) {
-    operator fun invoke(): Flow<UserProfile?> = repository.getProfile()
+    operator fun invoke(): Flow<UserProfile?> = repository.getActiveProfile()
 
-    suspend fun once(): UserProfile? = repository.getProfileOnce()
+    suspend fun once(): UserProfile? = repository.getActiveProfileOnce()
 }

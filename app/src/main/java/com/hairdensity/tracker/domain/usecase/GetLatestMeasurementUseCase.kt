@@ -8,7 +8,7 @@ import javax.inject.Inject
 class GetLatestMeasurementUseCase @Inject constructor(
     private val repository: MeasurementRepository
 ) {
-    operator fun invoke(): Flow<Measurement?> = repository.getLatestMeasurement()
+    operator fun invoke(profileId: Long): Flow<Measurement?> = repository.getLatestByProfile(profileId)
 
-    suspend fun once(): Measurement? = repository.getLatestMeasurementOnce()
+    suspend fun once(profileId: Long): Measurement? = repository.getLatestByProfileOnce(profileId)
 }

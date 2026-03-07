@@ -9,6 +9,7 @@ import com.hairdensity.tracker.data.remote.dto.ContentBlock
 import com.hairdensity.tracker.data.remote.dto.ImageSource
 import com.hairdensity.tracker.data.remote.dto.Message
 import com.hairdensity.tracker.domain.model.AnalysisResult
+import com.hairdensity.tracker.domain.model.HairColor
 import com.hairdensity.tracker.domain.repository.AnalysisRepository
 import android.util.Base64
 import java.io.ByteArrayOutputStream
@@ -21,8 +22,8 @@ class AnalysisRepositoryImpl @Inject constructor(
     private val claudeApi: ClaudeVisionApi
 ) : AnalysisRepository {
 
-    override suspend fun analyzeLocally(bitmap: Bitmap, ovalRect: RectF): AnalysisResult {
-        return analyzer.analyze(bitmap, ovalRect)
+    override suspend fun analyzeLocally(bitmap: Bitmap, ovalRect: RectF, hairColor: HairColor): AnalysisResult {
+        return analyzer.analyze(bitmap, ovalRect, hairColor)
     }
 
     override suspend fun analyzeWithCloud(bitmap: Bitmap, apiKey: String): String {

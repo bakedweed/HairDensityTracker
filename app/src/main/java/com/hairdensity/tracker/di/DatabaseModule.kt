@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.room.Room
 import com.hairdensity.tracker.data.local.db.AppDatabase
 import com.hairdensity.tracker.data.local.db.dao.MeasurementDao
+import com.hairdensity.tracker.data.local.db.dao.SessionDao
+import com.hairdensity.tracker.data.local.db.dao.SkinMeasurementDao
 import com.hairdensity.tracker.data.local.db.dao.UserProfileDao
+import com.hairdensity.tracker.data.local.db.migration.MIGRATION_1_2
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -23,7 +26,9 @@ object DatabaseModule {
             context,
             AppDatabase::class.java,
             "hair_density_db"
-        ).build()
+        )
+            .addMigrations(MIGRATION_1_2)
+            .build()
     }
 
     @Provides
@@ -33,4 +38,12 @@ object DatabaseModule {
     @Provides
     fun provideMeasurementDao(database: AppDatabase): MeasurementDao =
         database.measurementDao()
+
+    @Provides
+    fun provideSessionDao(database: AppDatabase): SessionDao =
+        database.sessionDao()
+
+    @Provides
+    fun provideSkinMeasurementDao(database: AppDatabase): SkinMeasurementDao =
+        database.skinMeasurementDao()
 }

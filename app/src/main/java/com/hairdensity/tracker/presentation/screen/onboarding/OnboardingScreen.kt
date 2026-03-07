@@ -3,6 +3,8 @@ package com.hairdensity.tracker.presentation.screen.onboarding
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,9 +61,7 @@ fun OnboardingScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Setup Your Profile") }
-            )
+            TopAppBar(title = { Text("Setup Your Profile") })
         }
     ) { padding ->
         Column(
@@ -72,7 +72,6 @@ fun OnboardingScreen(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                // Progress bar
                 LinearProgressIndicator(
                     progress = { (uiState.currentStep + 1).toFloat() / uiState.totalSteps },
                     modifier = Modifier
@@ -88,29 +87,18 @@ fun OnboardingScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                AnimatedContent(
-                    targetState = uiState.currentStep,
-                    label = "onboarding_step"
-                ) { step ->
+                AnimatedContent(targetState = uiState.currentStep, label = "step") { step ->
                     when (step) {
-                        0 -> GenderStep(
-                            selectedGender = uiState.gender,
-                            onGenderSelected = viewModel::setGender
-                        )
-                        1 -> AgeStep(
-                            age = uiState.age,
-                            onAgeChanged = viewModel::setAge
-                        )
-                        2 -> TreatmentStep(
+                        0 -> NameStep(name = uiState.name, onNameChanged = viewModel::setName)
+                        1 -> GenderStep(selectedGender = uiState.gender, onGenderSelected = viewModel::setGender)
+                        2 -> AgeStep(age = uiState.age, onAgeChanged = viewModel::setAge)
+                        3 -> TreatmentStep(
                             startDate = uiState.treatmentStartDate,
                             onDateSelected = viewModel::setTreatmentStartDate,
                             treatmentType = uiState.treatmentType,
                             onTreatmentTypeChanged = viewModel::setTreatmentType
                         )
-                        3 -> HairColorStep(
-                            selectedColor = uiState.hairColor,
-                            onColorSelected = viewModel::setHairColor
-                        )
+                        4 -> HairColorStep(selectedColor = uiState.hairColor, onColorSelected = viewModel::setHairColor)
                     }
                 }
 
@@ -124,7 +112,6 @@ fun OnboardingScreen(
                 }
             }
 
-            // Navigation buttons
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -132,35 +119,22 @@ fun OnboardingScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 if (uiState.currentStep > 0) {
-                    OutlinedButton(onClick = viewModel::previousStep) {
-                        Text("Back")
-                    }
+                    OutlinedButton(onClick = viewModel::previousStep) { Text("Back") }
                 } else {
                     Spacer(modifier = Modifier)
                 }
 
                 if (uiState.currentStep < uiState.totalSteps - 1) {
-                    Button(
-                        onClick = viewModel::nextStep,
-                        enabled = uiState.isStepValid
-                    ) {
+                    Button(onClick = viewModel::nextStep, enabled = uiState.isStepValid) {
                         Text("Next")
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = null,
-                            modifier = Modifier.padding(start = 4.dp)
-                        )
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.padding(start = 4.dp))
                     }
                 } else {
                     Button(
                         onClick = { viewModel.saveProfile(onComplete) },
                         enabled = uiState.isStepValid && !uiState.isLoading
                     ) {
-                        Icon(
-                            Icons.Default.Check,
-                            contentDescription = null,
-                            modifier = Modifier.padding(end = 4.dp)
-                        )
+                        Icon(Icons.Default.Check, null, Modifier.padding(end = 4.dp))
                         Text("Get Started")
                     }
                 }
@@ -170,22 +144,35 @@ fun OnboardingScreen(
 }
 
 @Composable
-private fun GenderStep(
-    selectedGender: Gender?,
-    onGenderSelected: (Gender) -> Unit
-) {
+private fun NameStep(name: String, onNameChanged: (String) -> Unit) {
     Column {
+        Text("What's your name?", style = MaterialTheme.typography.headlineMedium)
         Text(
-            text = "What is your gender?",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Text(
-            text = "This helps us calibrate the analysis for typical hair patterns",
+            "Used to identify this profile",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
         )
+        OutlinedTextField(
+            value = name,
+            onValueChange = onNameChanged,
+            label = { Text("Name") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
 
+@Composable
+private fun GenderStep(selectedGender: Gender?, onGenderSelected: (Gender) -> Unit) {
+    Column {
+        Text("What is your gender?", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            "Helps calibrate the analysis for typical hair patterns",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
+        )
         Column(Modifier.selectableGroup()) {
             Gender.entries.forEach { gender ->
                 Row(
@@ -199,10 +186,7 @@ private fun GenderStep(
                         .padding(vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    RadioButton(
-                        selected = selectedGender == gender,
-                        onClick = null
-                    )
+                    RadioButton(selected = selectedGender == gender, onClick = null)
                     Text(
                         text = gender.name.lowercase().replaceFirstChar { it.uppercase() },
                         style = MaterialTheme.typography.bodyLarge,
@@ -215,29 +199,18 @@ private fun GenderStep(
 }
 
 @Composable
-private fun AgeStep(
-    age: String,
-    onAgeChanged: (String) -> Unit
-) {
+private fun AgeStep(age: String, onAgeChanged: (String) -> Unit) {
     Column {
+        Text("How old are you?", style = MaterialTheme.typography.headlineMedium)
         Text(
-            text = "How old are you?",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Text(
-            text = "Age helps contextualize your hair density measurements",
+            "Age helps contextualize your hair density measurements",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
         )
-
         OutlinedTextField(
             value = age,
-            onValueChange = { newValue ->
-                if (newValue.length <= 3 && newValue.all { it.isDigit() }) {
-                    onAgeChanged(newValue)
-                }
-            },
+            onValueChange = { if (it.length <= 3 && it.all { c -> c.isDigit() }) onAgeChanged(it) },
             label = { Text("Age") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
@@ -257,26 +230,17 @@ private fun TreatmentStep(
     var showDatePicker by remember { mutableStateOf(false) }
 
     Column {
+        Text("Treatment Details", style = MaterialTheme.typography.headlineMedium)
         Text(
-            text = "Treatment Details",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Text(
-            text = "When did you start your hair treatment?",
+            "When did you start your hair treatment?",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
         )
-
-        OutlinedButton(
-            onClick = { showDatePicker = true },
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        OutlinedButton(onClick = { showDatePicker = true }, modifier = Modifier.fillMaxWidth()) {
             Text("Start Date: $startDate")
         }
-
         Spacer(modifier = Modifier.height(16.dp))
-
         OutlinedTextField(
             value = treatmentType,
             onValueChange = onTreatmentTypeChanged,
@@ -288,74 +252,46 @@ private fun TreatmentStep(
 
         if (showDatePicker) {
             val datePickerState = rememberDatePickerState(
-                initialSelectedDateMillis = startDate
-                    .atStartOfDay(ZoneId.systemDefault())
-                    .toInstant()
-                    .toEpochMilli()
+                initialSelectedDateMillis = startDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
             )
-
             DatePickerDialog(
                 onDismissRequest = { showDatePicker = false },
                 confirmButton = {
                     TextButton(onClick = {
                         datePickerState.selectedDateMillis?.let { millis ->
-                            val selected = Instant.ofEpochMilli(millis)
-                                .atZone(ZoneId.systemDefault())
-                                .toLocalDate()
-                            onDateSelected(selected)
+                            onDateSelected(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate())
                         }
                         showDatePicker = false
-                    }) {
-                        Text("OK")
-                    }
+                    }) { Text("OK") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showDatePicker = false }) {
-                        Text("Cancel")
-                    }
+                    TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
                 }
-            ) {
-                DatePicker(state = datePickerState)
-            }
+            ) { DatePicker(state = datePickerState) }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun HairColorStep(
-    selectedColor: HairColor,
-    onColorSelected: (HairColor) -> Unit
-) {
+private fun HairColorStep(selectedColor: HairColor, onColorSelected: (HairColor) -> Unit) {
     Column {
+        Text("What is your hair color?", style = MaterialTheme.typography.headlineMedium)
         Text(
-            text = "What is your hair color?",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Text(
-            text = "Hair color affects how the analysis detects hair vs scalp",
+            "Hair color determines which analysis strategy works best",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
         )
-
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth()
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             HairColor.entries.forEach { color ->
                 FilterChip(
                     selected = selectedColor == color,
                     onClick = { onColorSelected(color) },
-                    label = {
-                        Text(
-                            when (color) {
-                                HairColor.LIGHT -> "Light\n(Blonde/Gray)"
-                                HairColor.MEDIUM -> "Medium\n(Brown)"
-                                HairColor.DARK -> "Dark\n(Black)"
-                            }
-                        )
-                    },
-                    modifier = Modifier.weight(1f)
+                    label = { Text(color.displayName) }
                 )
             }
         }

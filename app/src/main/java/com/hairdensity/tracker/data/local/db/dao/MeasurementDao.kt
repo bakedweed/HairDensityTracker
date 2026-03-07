@@ -12,23 +12,32 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface MeasurementDao {
 
-    @Query("SELECT * FROM measurements ORDER BY timestamp DESC")
-    fun getAllMeasurements(): Flow<List<MeasurementEntity>>
+    @Query("SELECT * FROM measurements WHERE profile_id = :profileId ORDER BY timestamp DESC")
+    fun getAllByProfile(profileId: Long): Flow<List<MeasurementEntity>>
 
-    @Query("SELECT * FROM measurements ORDER BY timestamp DESC LIMIT 1")
-    fun getLatestMeasurement(): Flow<MeasurementEntity?>
+    @Query("SELECT * FROM measurements WHERE profile_id = :profileId ORDER BY timestamp DESC LIMIT 1")
+    fun getLatestByProfile(profileId: Long): Flow<MeasurementEntity?>
 
-    @Query("SELECT * FROM measurements ORDER BY timestamp DESC LIMIT 1")
-    suspend fun getLatestMeasurementOnce(): MeasurementEntity?
+    @Query("SELECT * FROM measurements WHERE profile_id = :profileId ORDER BY timestamp DESC LIMIT 1")
+    suspend fun getLatestByProfileOnce(profileId: Long): MeasurementEntity?
 
     @Query("SELECT * FROM measurements WHERE id = :id")
     suspend fun getMeasurementById(id: Long): MeasurementEntity?
 
-    @Query("SELECT * FROM measurements WHERE timestamp >= :sinceTimestamp ORDER BY timestamp ASC")
-    suspend fun getMeasurementsSince(sinceTimestamp: Long): List<MeasurementEntity>
+    @Query("SELECT * FROM measurements WHERE session_id = :sessionId ORDER BY timestamp ASC")
+    suspend fun getMeasurementsBySession(sessionId: Long): List<MeasurementEntity>
 
-    @Query("SELECT COUNT(*) FROM measurements")
-    suspend fun getMeasurementCount(): Int
+    @Query("SELECT * FROM measurements WHERE session_id = :sessionId ORDER BY timestamp ASC")
+    fun getMeasurementsBySessionFlow(sessionId: Long): Flow<List<MeasurementEntity>>
+
+    @Query("SELECT * FROM measurements WHERE profile_id = :profileId AND photo_angle = :angle ORDER BY timestamp DESC")
+    suspend fun getMeasurementsByAngle(profileId: Long, angle: String): List<MeasurementEntity>
+
+    @Query("SELECT * FROM measurements WHERE profile_id = :profileId AND timestamp >= :sinceTimestamp ORDER BY timestamp ASC")
+    suspend fun getMeasurementsSince(profileId: Long, sinceTimestamp: Long): List<MeasurementEntity>
+
+    @Query("SELECT COUNT(*) FROM measurements WHERE profile_id = :profileId")
+    suspend fun getMeasurementCount(profileId: Long): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMeasurement(measurement: MeasurementEntity): Long

@@ -13,8 +13,8 @@ class AnalyzeImageUseCase @Inject constructor(
     suspend operator fun invoke(
         bitmap: Bitmap,
         ovalRect: RectF,
-        hairColor: HairColor = HairColor.DARK
+        hairColor: HairColor = HairColor.BLACK
     ): AnalysisResult {
-        return analysisRepository.analyzeLocally(bitmap, ovalRect)
+        return analysisRepository.analyzeLocally(bitmap, ovalRect, hairColor)
     }
 }
